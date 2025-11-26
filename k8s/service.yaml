@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: log-aggregation-service
+  namespace: framework-cluster
+  labels:
+    app: log-aggregation-service
+spec:
+  type: ClusterIP
+  selector:
+    app: log-aggregation-service
+  ports:
+  - port: 8100
+    targetPort: 8100
+    protocol: TCP
+    name: http
+

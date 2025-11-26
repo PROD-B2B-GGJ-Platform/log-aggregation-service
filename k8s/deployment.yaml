@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: log-aggregation-service
+  namespace: framework-cluster
+  labels:
+    app: log-aggregation-service
+    version: 10.0.0.1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: log-aggregation-service
+  template:
+    metadata:
+      labels:
+        app: log-aggregation-service
+        version: 10.0.0.1
+    spec:
+      containers:
+      - name: log-aggregation-service
+        image: ghcr.io/prod-b2b-ggj-platform/log-aggregation-service:10.0.0.1
+        ports:
+        - containerPort: 8100
+          name: http
+        env:
+        - name: SERVER_ADDRESS
+          value: ":8100"
+        - name: LOKI_URL
+          value: "http://loki:3100"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8100
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8100
+          initialDelaySeconds: 10
+          periodSeconds: 5
+
